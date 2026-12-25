@@ -1,0 +1,19 @@
+{
+  "name": "ITAPE WASH - Controle de Serviços",
+  "short_name": "ITAPE WASH",
+  "description": "Cadastro e controle de atendimentos do lava-rápido.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f7fb",
+  "theme_color": "#171613",
+  "icons": [
+    {
+      "src": "assets/itapewash.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
