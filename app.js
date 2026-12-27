@@ -174,7 +174,7 @@ function pdfHeader(doc, title, subtitle, clientOnly = false) {
   doc.rect(0, 38, 210, 1.5, "F");
   if (window.PDF_LOGO) {
     try {
-      doc.addImage(window.PDF_LOGO, "JPEG", 169, 5, 26, 26, undefined, "FAST");
+      doc.addImage(window.PDF_LOGO, "PNG", 169, 5, 26, 26, undefined, "FAST");
     } catch {}
   }
   doc.setTextColor(255, 255, 255);
@@ -220,6 +220,20 @@ function pdfSection(doc, label, items, y) {
   });
   return yy + 5;
 }
+function pdfPixFooter(doc, contentEndY = 0) {
+  if (contentEndY > 250) {
+    doc.addPage();
+  }
+  doc.setFillColor(248, 243, 228);
+  doc.roundedRect(15, 266, 180, 13, 1, 1, "F");
+  doc.setTextColor(151, 112, 30);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9);
+  doc.text("CHAVE PIX PARA RECEBIMENTO", 19, 271.5);
+  doc.setTextColor(45, 55, 70);
+  doc.setFontSize(11);
+  doc.text("15 99635-0732", 19, 276.5);
+}
 function makePDF(id) {
   const s = services.find((x) => x.id === id);
   if (!s) return;
@@ -264,6 +278,7 @@ function makePDF(id) {
     ],
     y,
   );
+  pdfPixFooter(doc);
   doc.setFontSize(8);
   doc.setTextColor(130);
   doc.text("ITAPE WASH • Controle de serviços", 15, 287);
@@ -355,6 +370,8 @@ $("generate-period-pdf").onclick = () => {
       y += 9;
     });
   }
+  const contentEndY = doc.lastAutoTable ? doc.lastAutoTable.finalY : y;
+  pdfPixFooter(doc, contentEndY);
   doc.save(`relatorio-${from}-a-${to}.pdf`);
   toast(`${list.length} serviço(s) incluído(s) no relatório.`);
 };

@@ -1,11 +1,11 @@
-const CACHE = "itape-wash-v1";
+const CACHE = "itape-wash-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
   "./manifest.json",
-  "./assets/itapewash.jpeg",
+  "./assets/itape-wash-logo.png",
   "./assets/pdf-logo.js",
 ];
 

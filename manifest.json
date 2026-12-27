@@ -10,9 +10,9 @@
   "theme_color": "#171613",
   "icons": [
     {
-      "src": "assets/itapewash.jpeg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
+      "src": "assets/itape-wash-logo.png",
+      "sizes": "768x797",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
