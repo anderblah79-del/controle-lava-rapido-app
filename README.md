@@ -23,4 +23,11 @@ Site estático em HTML, CSS e JavaScript, pronto para publicação no **GitHub P
 ## Importante sobre os dados
 Esta versão não usa servidor nem banco de dados. Os dados ficam no navegador e dispositivo em que foram cadastrados. Limpar os dados do navegador pode apagá-los; computadores e celulares diferentes não compartilham registros automaticamente. O gerador de PDF usa jsPDF por CDN, então precisa de conexão com a internet para carregar a biblioteca.
 
+### Instalar no iPhone
+Abra o endereço publicado no Safari, toque em **Compartilhar** e escolha
+**Adicionar à Tela de Início**. O Safari não exibe o botão automático de
+instalação usado por outros navegadores; o botão **Como instalar no iPhone**
+mostra essas instruções. A instalação precisa ser feita pelo endereço HTTPS
+publicado, não abrindo os arquivos diretamente.
+
 Para uso por vários funcionários ou acesso aos mesmos registros em vários aparelhos, será necessário adicionar autenticação e banco de dados (por exemplo, Supabase ou Firebase).
