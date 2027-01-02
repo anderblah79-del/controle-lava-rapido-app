@@ -120,11 +120,19 @@ function row(s, history = false) {
     : `<tr><td><strong>${esc(s.client)}</strong></td><td>${esc(s.vehicle)}</td><td>${esc(s.service)}</td><td>${dateBR(s.startDate)}</td><td>${money(s.price)}</td></tr>`;
 }
 function render() {
-  $("stat-total").textContent = services.length;
-  $("stat-revenue").textContent = money(
-    services.reduce((a, s) => a + Number(s.price || 0), 0),
+  const now = new Date();
+  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const monthServices = services.filter(
+    (service) => String(service.startDate || "").slice(0, 7) === currentMonth,
   );
-  const recent = [...services]
+  $("stat-total").textContent = monthServices.length;
+  $("stat-revenue").textContent = money(
+    monthServices.reduce(
+      (total, service) => total + Number(service.price || 0),
+      0,
+    ),
+  );
+  const recent = [...monthServices]
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, 5);
   $("recent-table").innerHTML = recent.map((s) => row(s)).join("");
@@ -297,12 +305,86 @@ window.editService = (id) => {
   window.scrollTo({ top: 0, behavior: "smooth" });
   toast("Edite os campos e salve as alterações.");
 };
-function pdfBase() {
+function normalizePlate(value) {
+  return String(value || "")
+    .replace(/[^a-z0-9]/gi, "")
+    .toUpperCase();
+}
+const serviceForm = $("service-form");
+serviceForm.addEventListener("reset", () => {
+  delete serviceForm.dataset.lookupPlate;
+});
+serviceForm.elements.plate.addEventListener("input", (event) => {
+  if (serviceForm.dataset.editing) return;
+  const plate = normalizePlate(event.currentTarget.value);
+  if (plate !== serviceForm.dataset.lookupPlate) {
+    delete serviceForm.dataset.lookupPlate;
+  }
+  if (plate.length !== 7 || plate === serviceForm.dataset.lookupPlate) {
+    return;
+  }
+  const previousService = services
+    .filter((service) => normalizePlate(service.plate) === plate)
+    .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))[0];
+  if (!previousService) return;
+  [
+    "client",
+    "phone",
+    "email",
+    "vehicleType",
+    "vehicle",
+    "color",
+    "service",
+    "price",
+    "notes",
+  ].forEach((field) => {
+    serviceForm.elements[field].value =
+      previousService[field] == null ? "" : previousService[field];
+  });
+  serviceForm.dataset.lookupPlate = plate;
+  toast("Dados do atendimento anterior preenchidos pela placa.");
+});
+let pdfFontPromise;
+function loadPdfFonts() {
+  if (!pdfFontPromise) {
+    pdfFontPromise = Promise.all(
+      ["lato-regular.ttf", "lato-bold.ttf"].map(async (filename) => {
+        const response = await fetch(`assets/${filename}`);
+        if (!response.ok) {
+          throw new Error(`Não foi possível carregar a fonte ${filename}.`);
+        }
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        let binary = "";
+        for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+          binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+        }
+        return btoa(binary);
+      }),
+    ).catch((error) => {
+      pdfFontPromise = null;
+      throw error;
+    });
+  }
+  return pdfFontPromise;
+}
+async function pdfBase() {
   if (!window.jspdf) {
     toast("Não foi possível carregar o gerador de PDF. Verifique sua conexão.");
     return null;
   }
-  return new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+  try {
+    const [regularFont, boldFont] = await loadPdfFonts();
+    const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+    doc.addFileToVFS("Lato-Regular.ttf", regularFont);
+    doc.addFont("Lato-Regular.ttf", "Lato", "normal");
+    doc.addFileToVFS("Lato-Bold.ttf", boldFont);
+    doc.addFont("Lato-Bold.ttf", "Lato", "bold");
+    return doc;
+  } catch (error) {
+    console.error("Falha ao carregar fontes para o PDF.", error);
+    toast("Não foi possível carregar as fontes do PDF. Tente novamente.");
+    return null;
+  }
 }
 function pdfHeader(doc, title, subtitle, clientOnly = false) {
   doc.setFillColor(22, 22, 22);
@@ -315,23 +397,23 @@ function pdfHeader(doc, title, subtitle, clientOnly = false) {
     } catch {}
   }
   doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Lato", "bold");
   doc.setFontSize(17);
   doc.text("ITAPE WASH", 15, 17);
-  doc.setFont("helvetica", "normal");
+  doc.setFont("Lato", "normal");
   doc.setFontSize(9);
   doc.text("ESTÉTICA AUTOMOTIVA", 15, 24);
   if (clientOnly) {
     doc.setTextColor(220, 190, 120);
-    doc.setFont("helvetica", "bold");
+    doc.setFont("Lato", "bold");
     doc.setFontSize(10);
     doc.text("CUIDANDO DO SEU SONHO!", 15, 33);
   }
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Lato", "bold");
   doc.setFontSize(15);
   doc.setTextColor(255, 255, 255);
   doc.text(title, 15, 52);
-  doc.setFont("helvetica", "normal");
+  doc.setFont("Lato", "normal");
   doc.setFontSize(9);
   doc.setTextColor(105, 115, 130);
   doc.text(subtitle, 15, 59);
@@ -340,17 +422,17 @@ function pdfSection(doc, label, items, y) {
   doc.setFillColor(248, 243, 228);
   doc.roundedRect(15, y, 180, 8, 1, 1, "F");
   doc.setTextColor(151, 112, 30);
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Lato", "bold");
   doc.setFontSize(9);
   doc.text(label.toUpperCase(), 19, y + 5.5);
   let yy = y + 17;
   doc.setTextColor(45, 55, 70);
-  doc.setFont("helvetica", "normal");
+  doc.setFont("Lato", "normal");
   doc.setFontSize(10);
   items.forEach(([k, v]) => {
-    doc.setFont("helvetica", "bold");
+    doc.setFont("Lato", "bold");
     doc.text(k + ":", 19, yy);
-    doc.setFont("helvetica", "normal");
+    doc.setFont("Lato", "normal");
     const lines = doc.splitTextToSize(String(v || "—"), 125);
     doc.text(lines, 63, yy);
     yy += Math.max(7, lines.length * 5);
@@ -364,17 +446,17 @@ function pdfPixFooter(doc, contentEndY = 0) {
   doc.setFillColor(248, 243, 228);
   doc.roundedRect(15, 266, 180, 13, 1, 1, "F");
   doc.setTextColor(151, 112, 30);
-  doc.setFont("helvetica", "bold");
+  doc.setFont("Lato", "bold");
   doc.setFontSize(9);
   doc.text("CHAVE PIX PARA RECEBIMENTO", 19, 271.5);
   doc.setTextColor(45, 55, 70);
   doc.setFontSize(11);
   doc.text("15 99635-0732", 19, 276.5);
 }
-function makePDF(id) {
+async function makePDF(id) {
   const s = services.find((x) => x.id === id);
   if (!s) return;
-  const doc = pdfBase();
+  const doc = await pdfBase();
   if (!doc) return;
   pdfHeader(
     doc,
@@ -423,14 +505,14 @@ function makePDF(id) {
     `ficha-${(s.client || "cliente").replace(/[^a-z0-9]/gi, "-").toLowerCase()}.pdf`,
   );
 }
-$("generate-client-pdf").onclick = () => {
+$("generate-client-pdf").onclick = async () => {
   if (!$("pdf-service").value) {
     toast("Selecione um serviço para gerar a ficha.");
     return;
   }
-  makePDF($("pdf-service").value);
+  await makePDF($("pdf-service").value);
 };
-$("generate-period-pdf").onclick = () => {
+$("generate-period-pdf").onclick = async () => {
   const from = $("report-start").value,
     to = $("report-end").value;
   if (!from || !to) {
@@ -444,7 +526,7 @@ $("generate-period-pdf").onclick = () => {
   const list = services
     .filter((s) => s.startDate >= from && s.startDate <= to)
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
-  const doc = pdfBase();
+  const doc = await pdfBase();
   if (!doc) return;
   pdfHeader(
     doc,
@@ -473,8 +555,8 @@ $("generate-period-pdf").onclick = () => {
         startY: y,
         head: [["DATA", "CLIENTE", "VEÍCULO", "SERVIÇO", "VALOR"]],
         body: rows,
-        styles: { fontSize: 8 },
-        headStyles: { fillColor: [112, 83, 27] },
+        styles: { font: "Lato", fontSize: 8 },
+        headStyles: { fillColor: [112, 83, 27], fontStyle: "bold" },
       })
     : null;
   if (!doc.autoTable) {

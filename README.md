@@ -6,8 +6,9 @@ Site em HTML, CSS e JavaScript com dados no **Supabase**, pronto para publicaç�
 - Cadastro de clientes e veículos (carro, moto e outros).
 - Registro do serviço, data e hora de entrada e conclusão, status, valor e observações.
 - Histórico com busca e filtros por período e status.
+- Preenchimento automático de dados anteriores ao informar uma placa já cadastrada.
 - Edição e exclusão de registros.
-- PDF individual com ficha do cliente, veículo e atendimento.
+- PDFs individuais e por período com suporte a acentos.
 - Relatório PDF por período, com relação de serviços e total financeiro.
 - Serviços sincronizados no banco Supabase entre aparelhos.
 - Acesso ao sistema com login de funcionário.
@@ -28,5 +29,7 @@ Site em HTML, CSS e JavaScript com dados no **Supabase**, pronto para publicaç�
 4. Publique o site no GitHub Pages como antes. A URL e a chave `publishable` usadas pelo app são públicas por definição; nunca coloque uma chave `service_role` ou `secret` no site.
 
 Todos os usuários autorizados compartilham os registros e podem consultar, cadastrar, editar e excluir serviços. A chave pública, sozinha, não dá acesso aos dados; o acesso depende do login e das políticas RLS. O gerador de PDF e o acesso ao Supabase usam CDNs, então exigem conexão com a internet.
+
+As fontes Lato usadas nos PDFs estão em `assets/` e são distribuídas sob a licença SIL Open Font License, incluída em `assets/OFL.txt`.
 
 Se o banco estiver vazio e este navegador tiver serviços antigos no `localStorage`, o app os importa automaticamente no primeiro login. Os dados locais originais são mantidos como cópia.

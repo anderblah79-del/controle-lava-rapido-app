@@ -237,6 +237,12 @@ body {
   color: #e0d8c4;
   margin: 0 0 22px;
 }
+.welcome .welcome-tagline {
+  color: #e7cc83;
+  font: 800 22px/1.25 Manrope;
+  letter-spacing: 1px;
+  margin: 0;
+}
 .eyebrow.light {
   color: #d9c28a;
 }
@@ -440,6 +446,11 @@ td strong {
   font-size: 11px;
   font-weight: 700;
   color: #5c687b;
+}
+.field-hint {
+  color: #8490a2;
+  font-size: 10px;
+  font-weight: 400;
 }
 .form-grid .wide {
   grid-column: 1/-1;
@@ -698,6 +709,9 @@ footer {
   }
   .welcome h2 {
     font-size: 22px;
+  }
+  .welcome .welcome-tagline {
+    font-size: 17px;
   }
   .stats {
     gap: 9px;

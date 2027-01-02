@@ -44,17 +44,15 @@
 
     <section class="page active" id="page-painel">
       <div class="welcome">
-        <div><p class="eyebrow light">SEU NEGÓCIO, ORGANIZADO</p><h2>Controle os serviços.<br></h2><p>Cadastre clientes, acompanhe lavagens e gere relatórios em PDF.</p>
-          <a class="btn btn-white" href="#servicos" data-page="servicos">＋ Registrar serviço</a>
-        </div>
+        <div><p class="eyebrow light">SEU NEGÓCIO, ORGANIZADO</p><h2>Controle os serviços.<br></h2><p>Cadastre clientes, acompanhe lavagens e gere relatórios em PDF.</p><p class="welcome-tagline">CUIDANDO DO SEU SONHO</p></div>
         <div class="welcome-art" aria-hidden="true">🚘<span>✦</span></div>
       </div>
       <div class="stats">
-        <article class="stat-card"><div class="stat-icon blue">▤</div><span>Serviços cadastrados</span><strong id="stat-total">0</strong><small>Todos os registros</small></article>
-        <article class="stat-card"><div class="stat-icon purple">R$</div><span>Faturamento registrado</span><strong id="stat-revenue">R$ 0,00</strong><small>Valor dos serviços cadastrados</small></article>
+        <article class="stat-card"><div class="stat-icon blue">▤</div><span>Serviços neste mês</span><strong id="stat-total">0</strong><small>Com entrada no mês atual</small></article>
+        <article class="stat-card"><div class="stat-icon purple">R$</div><span>Faturamento do mês</span><strong id="stat-revenue">R$ 0,00</strong><small>Soma dos serviços deste mês</small></article>
       </div>
-      <div class="section-heading"><div></p><h2>Serviços recentes</h2></div><a href="#historico" data-page="historico" class="text-link">Ver histórico →</a></div>
-      <div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>VEÍCULO</th><th>SERVIÇO</th><th>PERÍODO</th><th>VALOR</th></tr></thead><tbody id="recent-table"></tbody></table><div class="empty" id="recent-empty">Nenhum serviço cadastrado ainda. Clique em “Registrar serviço” para começar.</div></div>
+      <div class="section-heading"><div><h2>Serviços deste mês</h2></div><a href="#historico" data-page="historico" class="text-link">Ver histórico →</a></div>
+      <div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>VEÍCULO</th><th>SERVIÇO</th><th>PERÍODO</th><th>VALOR</th></tr></thead><tbody id="recent-table"></tbody></table><div class="empty" id="recent-empty">Nenhum serviço registrado neste mês.</div></div>
     </section>
 
     <section class="page" id="page-servicos">
@@ -70,7 +68,7 @@
         <div class="form-grid">
           <label>Tipo de veículo *<select name="vehicleType" required><option value="">Selecione</option><option>Carro</option><option>Motocicleta</option><option>Utilitário</option><option>Caminhonete</option><option>Outro</option></select></label>
           <label>Marca / modelo *<input name="vehicle" required placeholder="Ex.: Chevrolet Onix"></label>
-          <label>Placa<input name="plate" placeholder="ABC1D23" maxlength="8"></label>
+          <label>Placa<input name="plate" placeholder="ABC1D23" maxlength="8" autocapitalize="characters" autocomplete="off"><small class="field-hint">Digite uma placa já cadastrada para preencher os dados anteriores.</small></label>
           <label>Cor<input name="color" placeholder="Ex.: Prata"></label>
         </div>
         <div class="form-section-title"><span>03</span><div><h3>Detalhes do serviço</h3><p>Tipo, período e valor combinado.</p></div></div>
