@@ -1,4 +1,4 @@
-const CACHE = "itape-wash-v3";
+const CACHE = "itape-wash-v4";
 const ASSETS = [
   "./",
   "./index.html",

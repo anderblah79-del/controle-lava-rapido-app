@@ -14,6 +14,18 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <section class="auth-screen" id="auth-screen">
+    <form class="auth-card" id="login-form">
+      <img src="assets/itape-wash-logo.png" alt="" class="auth-logo">
+      <p class="eyebrow">ITAPE WASH</p>
+      <h1>Acessar sistema</h1>
+      <p class="muted">Entre com o e-mail e a senha fornecidos pelo administrador.</p>
+      <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
+      <label>Senha<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn btn-primary full" type="submit">Entrar</button>
+      <p class="auth-message" id="auth-message" role="alert" aria-live="polite">Conectando ao banco de dados...</p>
+    </form>
+  </section>
   <aside class="sidebar">
     <div class="brand"><img class="brand-logo" src="assets/itape-wash-logo.png" alt="Logo ITAPE WASH"><div><strong>ITAPE WASH</strong><small>ESTÉTICA AUTOMOTIVA</small><small class="tagline">CUIDANDO DO SEU SONHO</small></div></div>
     <nav>
@@ -22,7 +34,7 @@
       <a class="nav-link" href="#historico" data-page="historico"><span>▤</span> Histórico</a>
       <a class="nav-link" href="#relatorios" data-page="relatorios"><span>▧</span> Relatórios PDF</a>
     </nav>
-    <div class="sidebar-bottom"><span class="status-dot"></span> Sistema funcionando localmente</div>
+    <div class="sidebar-bottom"><span class="status-dot"></span> Dados sincronizados no banco</div>
   </aside>
 
   <main class="main">
@@ -30,6 +42,8 @@
       <div><p class="eyebrow">GESTÃO DO LAVA-RÁPIDO</p><h1 id="page-title">Visão geral</h1></div>
       <div class="topbar-actions">
         <div class="today" id="today"></div>
+        <span id="auth-user" class="auth-user"></span>
+        <button class="btn btn-outline" id="logout-button" type="button">Sair</button>
         <button class="btn btn-outline install-btn" id="install-app" type="button" hidden>Instalar app</button>
       </div>
     </header>
@@ -88,12 +102,13 @@
         <article class="report-card"><div class="report-icon">♙</div><h3>Ficha do cliente</h3><p>Gere um PDF com os dados do cliente, veículo e detalhes de um atendimento específico.</p><label>Selecionar serviço<select id="pdf-service"><option value="">Selecione um serviço</option></select></label><button class="btn btn-primary full" id="generate-client-pdf">Gerar ficha em PDF →</button></article>
         <article class="report-card"><div class="report-icon purple-bg">▦</div><h3>Relatório por período</h3><p>Escolha as datas para reunir os serviços realizados e o total financeiro do período.</p><div class="date-range"><label>Data inicial<input type="date" id="report-start"></label><label>Data final<input type="date" id="report-end"></label></div><button class="btn btn-primary full" id="generate-period-pdf">Gerar relatório em PDF →</button></article>
       </div>
-      <div class="notice"><strong>ℹ️ Sobre os dados</strong><p>Os registros ficam salvos neste navegador, neste dispositivo. Exporte seus relatórios em PDF e mantenha cópias de segurança. Para compartilhar os mesmos dados entre vários aparelhos, será necessário conectar o site a um banco de dados.</p></div>
+      <div class="notice"><strong>ℹ️ Sobre os dados</strong><p>Os registros são sincronizados com o banco de dados e ficam disponíveis aos funcionários autorizados em diferentes aparelhos.</p></div>
     </section>
     <footer>ITAPE WASH · Sistema de controle de serviços <span>Feito para simplificar sua rotina.</span></footer>
   </main>
   <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/pdf-logo.js"></script>
   <script src="app.js"></script>
 </body>

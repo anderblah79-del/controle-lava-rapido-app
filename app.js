@@ -1,5 +1,18 @@
-const KEY = "brilhoAuto.servicos.v1";
-let services = load();
+const LOCAL_KEY = "brilhoAuto.servicos.v1";
+const supabaseClient = window.supabase.createClient(
+  "https://xupskpfwrafshdxvzjxp.supabase.co",
+  "sb_publishable_Q7PfmvFBXygA0mMnKiAK9A_WAHrM2U9",
+);
+const DB_FIELDS = {
+  vehicleType: "vehicle_type",
+  startDate: "start_date",
+  startTime: "start_time",
+  endDate: "end_date",
+  endTime: "end_time",
+  createdAt: "created_at",
+};
+let services = [];
+let authGeneration = 0;
 const $ = (id) => document.getElementById(id);
 const money = (n) =>
   Number(n || 0).toLocaleString("pt-BR", {
@@ -8,16 +21,82 @@ const money = (n) =>
   });
 const dateBR = (value) =>
   value ? new Date(value + "T12:00:00").toLocaleDateString("pt-BR") : "—";
-function load() {
-  try {
-    return JSON.parse(localStorage.getItem(KEY)) || [];
-  } catch {
-    return [];
-  }
+function toDatabase(service) {
+  return Object.fromEntries(
+    Object.entries(service).map(([key, value]) => [DB_FIELDS[key] || key, value]),
+  );
 }
-function save() {
-  localStorage.setItem(KEY, JSON.stringify(services));
+function fromDatabase(service) {
+  const fields = Object.fromEntries(
+    Object.entries(DB_FIELDS).map(([key, value]) => [value, key]),
+  );
+  return Object.fromEntries(
+    Object.entries(service).map(([key, value]) => [fields[key] || key, value]),
+  );
+}
+function readLocalServices() {
+  const saved = localStorage.getItem(LOCAL_KEY);
+  if (!saved) return [];
+  const parsed = JSON.parse(saved);
+  if (!Array.isArray(parsed)) {
+    throw new Error("Os dados locais de serviços não estão em um formato válido.");
+  }
+  return parsed;
+}
+async function loadServices() {
+  const { data, error } = await supabaseClient
+    .from("services")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+
+  services = (data || []).map(fromDatabase);
+  if (services.length === 0) {
+    const localServices = readLocalServices();
+    if (localServices.length) {
+      const { error: importError } = await supabaseClient
+        .from("services")
+        .upsert(localServices.map(toDatabase));
+      if (importError) throw importError;
+      const { data: imported, error: reloadError } = await supabaseClient
+        .from("services")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (reloadError) throw reloadError;
+      services = (imported || []).map(fromDatabase);
+      toast(`${services.length} serviço(s) local(is) importado(s) para o banco.`);
+    }
+  }
   render();
+}
+function reportDatabaseError(action, error) {
+  console.error(action, error);
+  toast(`${action} Não foi possível concluir; confira a conexão e as permissões.`);
+}
+async function activateSession(session) {
+  const generation = ++authGeneration;
+  const message = $("auth-message");
+  if (!session) {
+    services = [];
+    document.body.classList.remove("authenticated");
+    $("auth-user").textContent = "";
+    render();
+    message.textContent = "Entre com seu e-mail e senha.";
+    return;
+  }
+
+  message.textContent = "Carregando serviços do banco de dados...";
+  try {
+    await loadServices();
+    if (generation !== authGeneration) return;
+    $("auth-user").textContent = session.user.email || "";
+    document.body.classList.add("authenticated");
+  } catch (error) {
+    if (generation !== authGeneration) return;
+    console.error("Falha ao carregar serviços do Supabase.", error);
+    message.textContent =
+      "Não foi possível carregar os serviços. Confira a configuração do banco e as políticas RLS.";
+  }
 }
 function esc(v = "") {
   return String(v).replace(
@@ -98,6 +177,38 @@ document.querySelectorAll("[data-page]").forEach((a) =>
     showPage(a.dataset.page);
   }),
 );
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+  setTimeout(() => activateSession(session), 0);
+});
+$("login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector("button[type=submit]");
+  button.disabled = true;
+  $("auth-message").textContent = "Verificando acesso...";
+  const values = new FormData(form);
+  try {
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: values.get("email"),
+      password: values.get("password"),
+    });
+    if (error) throw error;
+  } catch (error) {
+    console.error("Falha na autenticação Supabase.", error);
+    $("auth-message").textContent =
+      "Não foi possível entrar. Confira sua conexão, e-mail e senha.";
+  } finally {
+    button.disabled = false;
+  }
+});
+$("logout-button").addEventListener("click", async () => {
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    reportDatabaseError("Falha ao sair.", error);
+  }
+});
 window.addEventListener("hashchange", () => {
   const p = location.hash.slice(1);
   if ($("page-" + p)) showPage(p);
@@ -108,25 +219,41 @@ $("today").textContent = new Date().toLocaleDateString("pt-BR", {
   month: "long",
   year: "numeric",
 });
-$("service-form").addEventListener("submit", (e) => {
+$("service-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const f = new FormData(e.currentTarget),
+  const form = e.currentTarget;
+  const f = new FormData(form),
     data = Object.fromEntries(f.entries());
   data.price = Number(data.price);
-  data.id = e.currentTarget.dataset.editing || String(Date.now());
+  data.id = form.dataset.editing || String(Date.now());
   data.createdAt = Date.now();
   const index = services.findIndex((s) => s.id === data.id);
   if (index >= 0) {
     data.createdAt = services[index].createdAt;
+  }
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  try {
+    const { error } = await supabaseClient
+      .from("services")
+      .upsert(toDatabase(data));
+    if (error) throw error;
+  } catch (error) {
+    reportDatabaseError("Falha ao salvar serviço.", error);
+    return;
+  } finally {
+    button.disabled = false;
+  }
+  if (index >= 0) {
     services[index] = data;
     toast("Serviço atualizado com sucesso!");
   } else {
     services.push(data);
     toast("Serviço cadastrado com sucesso!");
   }
-  delete e.currentTarget.dataset.editing;
-  e.currentTarget.reset();
-  save();
+  delete form.dataset.editing;
+  form.reset();
+  render();
   showPage("historico");
 });
 $("new-from-history").onclick = () => {
@@ -141,10 +268,20 @@ $("clear-filters").onclick = () => {
   ["search", "filter-start", "filter-end"].forEach((id) => ($(id).value = ""));
   render();
 };
-window.deleteService = (id) => {
+window.deleteService = async (id) => {
   if (confirm("Deseja realmente excluir este serviço?")) {
+    try {
+      const { error } = await supabaseClient
+        .from("services")
+        .delete()
+        .eq("id", id);
+      if (error) throw error;
+    } catch (error) {
+      reportDatabaseError("Falha ao excluir serviço.", error);
+      return;
+    }
     services = services.filter((s) => s.id !== id);
-    save();
+    render();
     toast("Registro excluído.");
   }
 };
