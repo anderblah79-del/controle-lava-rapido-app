@@ -30,10 +30,3 @@ Site em HTML, CSS e JavaScript com dados no **Supabase**, pronto para publicaç�
 Todos os usuários autorizados compartilham os registros e podem consultar, cadastrar, editar e excluir serviços. A chave pública, sozinha, não dá acesso aos dados; o acesso depende do login e das políticas RLS. O gerador de PDF e o acesso ao Supabase usam CDNs, então exigem conexão com a internet.
 
 Se o banco estiver vazio e este navegador tiver serviços antigos no `localStorage`, o app os importa automaticamente no primeiro login. Os dados locais originais são mantidos como cópia.
-
-### Instalar no iPhone
-Abra o endereço publicado no Safari, toque em **Compartilhar** e escolha
-**Adicionar à Tela de Início**. O Safari não exibe o botão automático de
-instalação usado por outros navegadores; o botão **Como instalar no iPhone**
-mostra essas instruções. A instalação precisa ser feita pelo endereço HTTPS
-publicado, não abrindo os arquivos diretamente.

@@ -516,40 +516,6 @@ render();
 if (location.hash && $("page-" + location.hash.slice(1)))
   showPage(location.hash.slice(1));
 
-let deferredInstallPrompt;
-const isIos =
-  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const isStandalone =
-  window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-
-if (isIos && !isStandalone) {
-  $("install-app").textContent = "Como instalar no iPhone";
-  $("install-app").hidden = false;
-}
-
-window.addEventListener("beforeinstallprompt", (event) => {
-  event.preventDefault();
-  deferredInstallPrompt = event;
-  $("install-app").hidden = false;
-});
-$("install-app").addEventListener("click", async () => {
-  if (isIos) {
-    alert(
-      "Para instalar no iPhone:\n\n1. Abra este site no Safari.\n2. Toque em Compartilhar.\n3. Escolha “Adicionar à Tela de Início” e confirme.",
-    );
-    return;
-  }
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
-  $("install-app").hidden = true;
-});
-window.addEventListener("appinstalled", () => {
-  $("install-app").hidden = true;
-  toast("App instalado com sucesso.");
-});
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {
